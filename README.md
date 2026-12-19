@@ -285,6 +285,7 @@ Both barcode methods support `AZTEC`, `CODABAR`, `CODE_39`, `CODE_93`, `CODE_128
 | `beepEnabled` | `boolean` | `true` | Plays a short synthesized confirmation beep after a successful scan. Device silent mode is respected. |
 | `instructionText` | `string \| null` | `"Place a barcode inside the frame"` | Text shown above the guide. An empty string hides it. |
 | `guideColor` | `string \| null` | `null` | Optional `#RRGGBB` color for all four guide corners. When omitted, the default blue, yellow, green, and red corners are used. A detected in-guide barcode always changes them to green. |
+| `guideShape` | `'square' \| 'wide'` | `'square'` | `'wide'` replaces the square guide with a rectangle spanning almost the full length of the screen, for long 1D barcodes such as utility bills. The barcode must be aligned with the longest side of the phone. |
 | `moduleLoadingMessage` | `string \| null` | localized | Android text shown only while downloading Barcode Scanning. Empty string shows only the spinner. |
 | `locale` | `string` | `"auto"` | Plugin UI/error locale (`en`, `es`, or BCP-47). |
 | `timeoutMs` | integer `0–600000` | `0` | Session timeout in milliseconds. `0` disables it. |

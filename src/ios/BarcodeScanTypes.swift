@@ -85,13 +85,14 @@ struct BarcodeScanOptions {
     let instructionText: String
     let localization: MlKitLocalization
     let guideColor: UIColor?
+    let wideGuide: Bool
     let timeoutMs: Int
 
     init(dictionary: [String: Any]) throws {
         localization = try MlKitLocalization(dictionary: dictionary)
         let known = Set([
             "formats", "showCloseButton", "showTorchButton", "instructionText",
-            "guideColor", "beepEnabled", "timeoutMs", "moduleLoadingMessage", "locale"
+            "guideColor", "guideShape", "beepEnabled", "timeoutMs", "moduleLoadingMessage", "locale"
         ])
         for key in dictionary.keys where !known.contains(key) {
             throw MlKitSuiteError.invalidArgument("Unknown barcode scan option: \(key).")
@@ -145,6 +146,14 @@ struct BarcodeScanOptions {
             guideColor = color
         } else {
             guideColor = nil
+        }
+        if let raw = dictionary["guideShape"], !(raw is NSNull) {
+            guard let shape = raw as? String, shape == "square" || shape == "wide" else {
+                throw MlKitSuiteError.invalidArgument("guideShape must be 'square' or 'wide'.")
+            }
+            wideGuide = shape == "wide"
+        } else {
+            wideGuide = false
         }
     }
 

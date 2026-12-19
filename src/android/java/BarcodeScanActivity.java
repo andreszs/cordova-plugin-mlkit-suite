@@ -141,7 +141,7 @@ public final class BarcodeScanActivity extends Activity
         rootView.addView(previewView, matchParent());
 
         overlayView = new BarcodeOverlayView(this, config.instructionText, config.guideColor,
-            config.localization.text("barcode_searching"));
+            config.wideGuide, config.localization.text("barcode_searching"));
         rootView.addView(overlayView, matchParent());
 
         if (config.showCloseButton) {
@@ -190,8 +190,11 @@ public final class BarcodeScanActivity extends Activity
                         config.localization.text("rear_camera_missing"), false);
                     return;
                 }
-                Size resolution = new Size(BarcodeScanConfig.TARGET_WIDTH,
-                    BarcodeScanConfig.TARGET_HEIGHT);
+                // CameraX expects the target size in the display orientation. A landscape size on
+                // this portrait screen can resolve to a square frame that crops long barcodes.
+                Size resolution = config.wideGuide
+                    ? new Size(BarcodeScanConfig.TARGET_HEIGHT, BarcodeScanConfig.TARGET_WIDTH)
+                    : new Size(BarcodeScanConfig.TARGET_WIDTH, BarcodeScanConfig.TARGET_HEIGHT);
                 Preview preview = new Preview.Builder()
                     .setTargetResolution(resolution)
                     .setTargetRotation(getWindowManager().getDefaultDisplay().getRotation())

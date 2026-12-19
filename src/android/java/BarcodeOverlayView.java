@@ -20,16 +20,18 @@ final class BarcodeOverlayView extends View {
     private final RectF animationTarget = new RectF();
     private final String instruction;
     private final Integer guideColor;
+    private final boolean wideGuide;
     private String message;
     private boolean candidateVisible;
     private boolean successVisible;
     private ValueAnimator successAnimator;
 
     BarcodeOverlayView(Context context, String instruction, Integer guideColor,
-                       String initialMessage) {
+                       boolean wideGuide, String initialMessage) {
         super(context);
         this.instruction = instruction;
         this.guideColor = guideColor;
+        this.wideGuide = wideGuide;
         this.message = initialMessage;
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
     }
@@ -38,6 +40,7 @@ final class BarcodeOverlayView extends View {
         this(context,
             MlKitLocalization.from(context, (Object) null).text("barcode_instruction"),
             null,
+            false,
             MlKitLocalization.from(context, (Object) null).text("barcode_searching"));
     }
 
@@ -121,6 +124,15 @@ final class BarcodeOverlayView extends View {
                 0xffea4335);
         }
 
+        if (wideGuide) {
+            // The instruction sits between the close and torch buttons.
+            if (!successVisible && !instruction.isEmpty()) {
+                drawFittedText(canvas, instruction, dp(38), width - dp(144), Color.WHITE);
+            }
+            drawFittedText(canvas, message, height - dp(28), width - dp(32), color);
+            return;
+        }
+
         if (!successVisible && !instruction.isEmpty()) {
             drawCenteredText(canvas, instruction, Math.max(dp(72), guide.top - dp(42)),
                 dp(17), Color.WHITE);
@@ -130,10 +142,8 @@ final class BarcodeOverlayView extends View {
     }
 
     private void updateGuide(float width, float height) {
-        float guideSize = Math.min(width * 0.80f, height * 0.50f);
-        float centerY = height * 0.45f;
-        guide.set(width / 2f - guideSize / 2f, centerY - guideSize / 2f,
-            width / 2f + guideSize / 2f, centerY + guideSize / 2f);
+        float[] bounds = BarcodeScanRegion.guide(width, height, dp(1), wideGuide);
+        guide.set(bounds[0], bounds[1], bounds[2], bounds[3]);
     }
 
     private void drawCornerFrame(Canvas canvas, RectF frame, int topLeft, int topRight,
@@ -177,6 +187,20 @@ final class BarcodeOverlayView extends View {
         paint.setColor(bottomRight);
         canvas.drawPath(path, paint);
         paint.setStrokeCap(Paint.Cap.BUTT);
+    }
+
+    /** Centers the text block on centerY, shrinking it when a line exceeds maxWidth. */
+    private void drawFittedText(Canvas canvas, String text, float centerY, float maxWidth,
+                                int color) {
+        float size = dp(17);
+        paint.setTextSize(size);
+        paint.setTypeface(android.graphics.Typeface.create("sans", android.graphics.Typeface.BOLD));
+        String[] lines = text.split("\\n");
+        float widest = 0;
+        for (String line : lines) widest = Math.max(widest, paint.measureText(line));
+        if (widest > maxWidth) size *= maxWidth / widest;
+        float baseline = centerY - (lines.length - 1) * size * 0.625f + size * 0.35f;
+        drawCenteredText(canvas, text, baseline, size, color);
     }
 
     private void drawCenteredText(Canvas canvas, String text, float baseline, float size, int color) {

@@ -3,6 +3,7 @@ import UIKit
 final class BarcodeOverlayView: UIView {
     private let instruction: String
     private let guideColor: UIColor?
+    private let wideGuide: Bool
     private var message: String
     private var candidateVisible = false
     private var successVisible = false
@@ -12,9 +13,11 @@ final class BarcodeOverlayView: UIView {
     private var animationStartedAt: CFTimeInterval = 0
     private var displayLink: CADisplayLink?
 
-    init(instruction: String, guideColor: UIColor?, initialMessage: String) {
+    init(instruction: String, guideColor: UIColor?, wideGuide: Bool,
+         initialMessage: String) {
         self.instruction = instruction
         self.guideColor = guideColor
+        self.wideGuide = wideGuide
         self.message = initialMessage
         super.init(frame: .zero)
         backgroundColor = .clear
@@ -110,6 +113,24 @@ final class BarcodeOverlayView: UIView {
             ])
         }
 
+        if wideGuide {
+            // The instruction sits between the close and torch buttons.
+            if !successVisible && !instruction.isEmpty {
+                drawFitted(
+                    instruction,
+                    in: CGRect(x: 76, y: safeAreaInsets.top + 8, width: rect.width - 152, height: 52),
+                    color: .white
+                )
+            }
+            drawFitted(
+                message,
+                in: CGRect(x: 16, y: rect.height - safeAreaInsets.bottom - 52,
+                           width: rect.width - 32, height: 44),
+                color: accent
+            )
+            return
+        }
+
         if !successVisible && !instruction.isEmpty {
             drawCentered(
                 instruction,
@@ -125,6 +146,13 @@ final class BarcodeOverlayView: UIView {
     }
 
     private func guideRect(in rect: CGRect) -> CGRect {
+        if wideGuide {
+            let top = safeAreaInsets.top + 76
+            let bottom = rect.height - safeAreaInsets.bottom - 56
+            let width = rect.width * (rect.height >= rect.width ? 0.55 : 0.90)
+            return CGRect(x: rect.midX - width / 2, y: top,
+                          width: width, height: max(0, bottom - top))
+        }
         let size = min(rect.width * 0.80, rect.height * 0.50)
         let centerY = rect.height * 0.45
         return CGRect(x: rect.midX - size / 2, y: centerY - size / 2,
@@ -167,6 +195,24 @@ final class BarcodeOverlayView: UIView {
             colors[index].setStroke()
             path.stroke()
         }
+    }
+
+    /// Centers the text in the frame, shrinking it when a line exceeds the frame width.
+    private func drawFitted(_ text: String, in frame: CGRect, color: UIColor) {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        func attributes(_ size: CGFloat) -> [NSAttributedString.Key: Any] {
+            [.font: UIFont.systemFont(ofSize: size, weight: .bold),
+             .foregroundColor: color, .paragraphStyle: paragraph]
+        }
+        let widest = (text as NSString).size(withAttributes: attributes(17)).width
+        let size = widest > frame.width ? floor(17 * frame.width / widest) : 17
+        let height = (text as NSString).size(withAttributes: attributes(size)).height
+        (text as NSString).draw(
+            in: CGRect(x: frame.minX, y: frame.midY - height / 2,
+                       width: frame.width, height: height),
+            withAttributes: attributes(size)
+        )
     }
 
     private func drawCentered(_ text: String, in frame: CGRect, color: UIColor) {

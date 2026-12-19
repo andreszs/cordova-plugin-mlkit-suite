@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 - 2026-12-19
+
+- Added the `guideShape` option to `MlKit.barcode.scan()` on Android and iOS. `'wide'` shows a rectangular guide along almost the full length of the screen for long 1D barcodes; `'square'` remains the default. On Android, `'wide'` also requests a portrait 1080×1920 analysis frame so the full barcode is analyzed.
+- Maintenance release of the 0.4 line, published under the `release-0.4` npm tag. It does not include the face capture changes from 0.5.x.
+
 ## 0.4.1 - 2026-11-03
 
 - Centered the Android Face Capture oval exactly within the usable portrait viewport while accounting for system bars and display cutouts across Android 7/API 24 and newer.

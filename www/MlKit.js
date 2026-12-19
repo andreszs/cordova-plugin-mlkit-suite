@@ -261,7 +261,8 @@ exports.barcode = {
      *
      * @param {{formats?: string[]|string|null, showCloseButton?: boolean,
      *          showTorchButton?: boolean, beepEnabled?: boolean,
-     *          instructionText?: string|null, guideColor?: string|null, timeoutMs?: number,
+     *          instructionText?: string|null, guideColor?: string|null,
+     *          guideShape?: 'square'|'wide', timeoutMs?: number,
      *          moduleLoadingMessage?: string|null, locale?: string}} [options]
      * @returns {Promise<object>} A success result or {status: 'cancelled', reason: 'user'}.
      */

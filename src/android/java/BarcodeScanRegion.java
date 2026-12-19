@@ -3,6 +3,24 @@ package com.andreszs.plugins.mlkitsuite;
 final class BarcodeScanRegion {
     private BarcodeScanRegion() { }
 
+    /** Guide rectangle as {left, top, right, bottom}. WIDE runs along the longest screen side. */
+    static float[] guide(float viewWidth, float viewHeight, float density, boolean wide) {
+        if (!wide) {
+            float size = Math.min(viewWidth * 0.80f, viewHeight * 0.50f);
+            float centerY = viewHeight * 0.45f;
+            return new float[] {
+                viewWidth / 2f - size / 2f, centerY - size / 2f,
+                viewWidth / 2f + size / 2f, centerY + size / 2f
+            };
+        }
+        float top = 76f * density;
+        float bottom = viewHeight - 56f * density;
+        float guideWidth = viewWidth * (viewHeight >= viewWidth ? 0.55f : 0.90f);
+        return new float[] {
+            (viewWidth - guideWidth) / 2f, top, (viewWidth + guideWidth) / 2f, bottom
+        };
+    }
+
     static boolean contains(
         float viewWidth,
         float viewHeight,

@@ -55,6 +55,8 @@ assert(successBeep.includes('AVAudioPlayer(data: Self.data)'));
 assert(controller.includes('setTorchModeOn'));
 assert(controller.includes('UIImage(systemName: systemName'));
 assert(controller.includes('accessibilityLabel'));
+assert(types.includes("guideShape must be 'square' or 'wide'."));
+assert(controller.includes('wideGuide: options.wideGuide'));
 assert(types.includes('"PDF_417"'));
 assert(types.includes('"QR_CODE"'));
 assert(pluginXml.includes('src/ios/MlKitSuiteResources.bundle'));

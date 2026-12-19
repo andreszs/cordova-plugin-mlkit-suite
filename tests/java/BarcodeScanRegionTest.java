@@ -25,6 +25,21 @@ public final class BarcodeScanRegionTest {
             && closeTo(mapped[2], 869.0625f) && closeTo(mapped[3], 1462.5f),
             "mapped coordinates must use the preview's center-crop transform");
 
+        float[] square = BarcodeScanRegion.guide(1080, 2134, 2.75f, false);
+        require(closeTo(square[0], 108) && closeTo(square[2], 972)
+            && closeTo(square[3] - square[1], 864), "the default guide must stay square");
+        float[] wide = BarcodeScanRegion.guide(1080, 2134, 2.75f, true);
+        require(closeTo(wide[0], 243) && closeTo(wide[1], 209)
+            && closeTo(wide[2], 837) && closeTo(wide[3], 1980),
+            "the wide guide must span almost the full screen height");
+        require(!BarcodeScanRegion.contains(
+            1080, 2134, square[0], square[1], square[2], square[3],
+            1080, 1920, 440, 250, 640, 1700
+        ) && BarcodeScanRegion.contains(
+            1080, 2134, wide[0], wide[1], wide[2], wide[3],
+            1080, 1920, 440, 250, 640, 1700
+        ), "a long barcode must only fit in the wide guide");
+
         System.out.println("Barcode scan region tests passed.");
     }
 

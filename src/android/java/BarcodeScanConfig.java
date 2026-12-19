@@ -47,13 +47,14 @@ final class BarcodeScanConfig {
     final String instructionText;
     final MlKitLocalization localization;
     final Integer guideColor;
+    final boolean wideGuide;
     final long timeoutMs;
 
     private BarcodeScanConfig(List<String> formatNames,
                               boolean showCloseButton, boolean showTorchButton,
                               boolean beepEnabled,
                               String instructionText, MlKitLocalization localization,
-                              Integer guideColor, long timeoutMs) {
+                              Integer guideColor, boolean wideGuide, long timeoutMs) {
         this.formatNames = Collections.unmodifiableList(formatNames);
         this.formatValues = new int[formatNames.size()];
         for (int index = 0; index < formatNames.size(); index++) {
@@ -65,6 +66,7 @@ final class BarcodeScanConfig {
         this.instructionText = instructionText;
         this.localization = localization;
         this.guideColor = guideColor;
+        this.wideGuide = wideGuide;
         this.timeoutMs = timeoutMs;
     }
 
@@ -79,9 +81,10 @@ final class BarcodeScanConfig {
         String instruction = strictString(value, "instructionText",
             localization.text("barcode_instruction"));
         Integer guideColor = strictColor(value, "guideColor");
+        boolean wideGuide = parseGuideShape(value);
         long timeout = strictLong(value, "timeoutMs", 0L, 0L, 600000L);
         return new BarcodeScanConfig(formats, close, torch, beep, instruction, localization,
-            guideColor, timeout);
+            guideColor, wideGuide, timeout);
     }
 
     static JSONArray supportedFormatsJson() {
@@ -152,6 +155,7 @@ final class BarcodeScanConfig {
                 || "showCloseButton".equals(key) || "showTorchButton".equals(key)
                 || "beepEnabled".equals(key)
                 || "instructionText".equals(key) || "guideColor".equals(key)
+                || "guideShape".equals(key)
                 || "timeoutMs".equals(key)
                 || "moduleLoadingMessage".equals(key) || "locale".equals(key))) {
                 throw new IllegalArgumentException("Unknown barcode scan option: " + key + ".");
@@ -171,6 +175,13 @@ final class BarcodeScanConfig {
         Object value = object.opt(name);
         if (!(value instanceof String)) throw new IllegalArgumentException(name + " must be a string.");
         return ((String) value).trim();
+    }
+
+    private static boolean parseGuideShape(JSONObject object) {
+        String shape = strictString(object, "guideShape", "square");
+        if ("wide".equals(shape)) return true;
+        if ("square".equals(shape)) return false;
+        throw new IllegalArgumentException("guideShape must be 'square' or 'wide'.");
     }
 
     private static Integer strictColor(JSONObject object, String name) {

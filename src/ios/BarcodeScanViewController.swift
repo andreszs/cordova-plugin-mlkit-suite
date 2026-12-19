@@ -61,6 +61,7 @@ final class BarcodeScanViewController: UIViewController {
         overlayView = BarcodeOverlayView(
             instruction: options.instructionText,
             guideColor: options.guideColor,
+            wideGuide: options.wideGuide,
             initialMessage: options.localization.text("barcode_searching")
         )
         overlayView.translatesAutoresizingMaskIntoConstraints = false
